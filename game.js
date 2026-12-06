@@ -205,8 +205,9 @@
     return velocityFromPull(clampPull(px, py));
   }
 
-  function makeBody(kind, x, y, w, h) {
+  function makeBody(kind, x, y, w, h, hpOverride) {
     const spec = KINDS[kind];
+    const hp = hpOverride == null ? spec.hp : hpOverride;
     const body = Bodies.rectangle(x, y, w, h, {
       density: spec.density,
       restitution: spec.restitution,
@@ -216,8 +217,8 @@
       label: kind,
     });
     body.game = {
-      hp: spec.hp,
-      maxHp: spec.hp,
+      hp: hp,
+      maxHp: hp,
       kind: kind,
       score: spec.score,
       target: spec.target,
@@ -258,7 +259,8 @@
     structures = [];
     for (let i = 0; i < level.pieces.length; i++) {
       const p = level.pieces[i];
-      const body = makeBody(p[0], p[1], p[2], p[3], p[4]);
+      const hpOverride = level.id === 1 && p[0] === 'gold' ? 12 : null;
+      const body = makeBody(p[0], p[1], p[2], p[3], p[4], hpOverride);
       if (body.game.target) targetsLeft += 1;
       structures.push(body);
     }
