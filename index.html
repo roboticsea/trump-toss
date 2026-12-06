@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trump Toss</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #1b2838;
+      font-family: system-ui, sans-serif;
+    }
+    #app {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage {
+      position: relative;
+      width: min(100vw, 177.778vh);
+      aspect-ratio: 1280 / 720;
+      user-select: none;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      background: #7ec8f0;
+    }
+    #menu, #overlay {
+      position: absolute;
+      inset: 0;
+    }
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+    }
+    #menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(27, 40, 56, 0.55);
+      color: #fff;
+    }
+    #menu h1 {
+      font-size: 42px;
+      color: #fff;
+      margin: 0;
+    }
+    #menu p {
+      margin: 0;
+    }
+    #menu button {
+      background: #f0c93d;
+      color: #1b2838;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 12px 18px;
+      width: 280px;
+      text-align: left;
+      cursor: pointer;
+    }
+    #menu button small {
+      display: block;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+    #hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+    #score, #level-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    #hud button {
+      background: #f0c93d;
+      color: #1b2838;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    #overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(27, 40, 56, 0.72);
+      color: #fff;
+      gap: 12px;
+    }
+    #overlay h2, #overlay p {
+      margin: 0;
+    }
+    #overlay-score {
+      font-size: 20px;
+    }
+    #overlay button {
+      background: #f0c93d;
+      color: #1b2838;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 12px 18px;
+      cursor: pointer;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="view" width="1280" height="720"></canvas>
+      <div id="menu">
+        <h1>Trump Toss</h1>
+        <p>Pull back. Let go. Knock it down.</p>
+        <button type="button" data-level="1">Level 1 — The Podium<small>Best: —</small></button>
+        <button type="button" data-level="2">Level 2 — Press Briefing<small>Best: —</small></button>
+        <button type="button" data-level="3">Level 3 — The Tower<small>Best: —</small></button>
+      </div>
+      <div id="hud" hidden>
+        <span id="score">0</span>
+        <span id="level-name"></span>
+        <span id="birds"></span>
+        <button type="button" id="retry">Retry</button>
+        <button type="button" id="menu-btn">Menu</button>
+      </div>
+      <div id="overlay" hidden>
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-score"></p>
+        <button type="button" id="overlay-next">Next</button>
+        <button type="button" id="overlay-retry">Retry</button>
+        <button type="button" id="overlay-menu">Menu</button>
+      </div>
+    </div>
+  </div>
+  <script src="matter.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
