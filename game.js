@@ -11,7 +11,7 @@
   const BIRD_R = 18;
   const SAVE_KEY = 'trump_toss_best';
 
-  const { Engine, Events, Bodies, Body, Composite } = Matter;
+  const { Engine, Events, Bodies, Body, Composite, Sleeping } = Matter;
 
   const KINDS = {
     plank: { hp: 28, density: 0.0012, restitution: 0.05, friction: 0.8, frictionStatic: 1, frictionAir: 0.02, score: 500, target: false, fill: '#c4a574' },
@@ -178,6 +178,7 @@
       });
     }
     structures = structures.filter(function (b) { return b.game && !b.game.scored; });
+    for (let i = 0; i < structures.length; i++) Sleeping.set(structures[i], false);
   }
 
   function clampPull(px, py) {
