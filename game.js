@@ -76,6 +76,78 @@
         ['gold', 800, 665, 30, 30],
       ],
     },
+    {
+      id: 4,
+      name: 'The Clubhouse Jenga',
+      birds: 4,
+      pieces: [
+        ['podium', 780, 632, 50, 96],
+        ['podium', 940, 632, 50, 96],
+        ['podium', 1100, 632, 50, 96],
+        ['plank', 940, 576, 360, 16],
+        ['prompter', 840, 553, 120, 30],
+        ['prompter', 1040, 553, 120, 30],
+        ['paper', 840, 523, 30, 30],
+        ['paper', 1040, 523, 30, 30],
+        ['gold', 840, 493, 30, 30],
+        ['gold', 1040, 493, 30, 30],
+        ['podium', 940, 544, 50, 48],
+        ['gold', 940, 505, 30, 30],
+        ['plank', 940, 482, 200, 16],
+        ['gold', 880, 459, 30, 30],
+        ['gold', 1000, 459, 30, 30],
+      ],
+    },
+    {
+      id: 5,
+      name: 'The Paperwork Blizzard',
+      birds: 5,
+      pieces: [
+        ['paper', 810, 660, 30, 40],
+        ['paper', 890, 660, 30, 40],
+        ['paper', 1030, 660, 30, 40],
+        ['paper', 1110, 660, 30, 40],
+        ['plank', 850, 632, 140, 16],
+        ['plank', 1070, 632, 140, 16],
+        ['paper', 830, 612, 30, 24],
+        ['paper', 870, 612, 30, 24],
+        ['paper', 1050, 612, 30, 24],
+        ['paper', 1090, 612, 30, 24],
+        ['plank', 850, 592, 140, 16],
+        ['plank', 1070, 592, 140, 16],
+        ['gold', 820, 569, 30, 30],
+        ['gold', 880, 569, 30, 30],
+        ['gold', 1040, 569, 30, 30],
+        ['gold', 1100, 569, 30, 30],
+        ['podium', 960, 630, 50, 100],
+        ['plank', 960, 572, 90, 16],
+        ['prompter', 960, 545, 40, 38],
+        ['gold', 960, 511, 30, 30],
+      ],
+    },
+    {
+      id: 6,
+      name: 'The Golden Ego',
+      birds: 5,
+      pieces: [
+        ['podium', 800, 630, 50, 100],
+        ['podium', 900, 630, 50, 100],
+        ['podium', 1000, 630, 50, 100],
+        ['podium', 1100, 630, 50, 100],
+        ['plank', 950, 572, 360, 16],
+        ['podium', 850, 534, 50, 60],
+        ['podium', 1050, 534, 50, 60],
+        ['paper', 950, 544, 30, 40],
+        ['plank', 950, 496, 300, 16],
+        ['prompter', 890, 469, 60, 38],
+        ['prompter', 1010, 469, 60, 38],
+        ['gold', 890, 435, 30, 30],
+        ['gold', 1010, 435, 30, 30],
+        ['gold', 950, 509, 30, 30],
+        ['gold', 820, 549, 30, 30],
+        ['gold', 1080, 549, 30, 30],
+      ],
+    },
   ];
 
   const engine = Engine.create({
@@ -107,9 +179,15 @@
   let resolveLeft = 0;
   let resolveMode = null;
   let bonusApplied = false;
-  let bests = { 1: null, 2: null, 3: null };
-  let storageOk = true;
 
+  function emptyBests() {
+    const values = {};
+    for (const level of LEVELS) values[level.id] = null;
+    return values;
+  }
+
+  let bests = emptyBests();
+  let storageOk = true;
   let canvas, ctx;
   let menuEl, hudEl, overlayEl, scoreEl, levelNameEl, overlayTitle, overlayScore, overlayNext;
 
@@ -468,13 +546,13 @@
 
   function loadBests() {
     if (!storageOk) return;
-    const next = { 1: null, 2: null, 3: null };
+    const next = emptyBests();
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const obj = JSON.parse(raw);
         if (obj && typeof obj === 'object') {
-          for (let id = 1; id <= 3; id++) {
+          for (let id = 1; id <= LEVELS.length; id++) {
             const v = obj[String(id)];
             if (typeof v === 'number' && Number.isFinite(v)) next[id] = v;
           }
@@ -482,7 +560,7 @@
       }
       bests = next;
     } catch (err) {
-      bests = { 1: null, 2: null, 3: null };
+      bests = emptyBests();
       storageOk = false;
     }
   }
@@ -491,7 +569,7 @@
     if (!storageOk) return;
     try {
       const obj = {};
-      for (let id = 1; id <= 3; id++) {
+      for (let id = 1; id <= LEVELS.length; id++) {
         if (bests[id] != null) obj[String(id)] = bests[id];
       }
       localStorage.setItem(SAVE_KEY, JSON.stringify(obj));
@@ -501,7 +579,7 @@
   }
 
   function updateMenuBests() {
-    for (let id = 1; id <= 3; id++) {
+    for (let id = 1; id <= LEVELS.length; id++) {
       const btn = document.querySelector('[data-level="' + id + '"]');
       if (!btn) continue;
       const small = btn.querySelector('small');
@@ -518,12 +596,12 @@
   }
 
   function showWinOverlay(prev, stored) {
-    overlayTitle.textContent = currentId === 3 ? 'Tower down' : 'Level clear';
+    overlayTitle.textContent = currentId === 6 ? 'Ego down' : currentId === 3 ? 'Tower down' : 'Level clear';
     let text = 'Score: ' + score.toLocaleString('en-US');
     if (stored) text += ' · New best';
     else if (prev != null) text += ' · Best: ' + prev.toLocaleString('en-US');
     overlayScore.textContent = text;
-    overlayNext.hidden = !(state === 'won' && currentId < 3);
+    overlayNext.hidden = !(state === 'won' && currentId < LEVELS.length);
     overlayEl.hidden = false;
   }
 
@@ -865,7 +943,7 @@
     document.getElementById('menu-btn').addEventListener('click', showMenu);
     document.getElementById('overlay-menu').addEventListener('click', showMenu);
     document.getElementById('overlay-next').addEventListener('click', function () {
-      if (state === 'won' && currentId < 3) start(currentId + 1);
+      if (state === 'won' && currentId < LEVELS.length) start(currentId + 1);
     });
     const buttons = document.querySelectorAll('#menu button[data-level]');
     for (let i = 0; i < buttons.length; i++) {
