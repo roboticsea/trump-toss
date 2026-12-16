@@ -1008,7 +1008,8 @@
     const p = canvasPoint(e);
     const hx = dragging ? pull.x : ANCHOR.x;
     const hy = dragging ? pull.y : ANCHOR.y;
-    if (Math.hypot(p.x - hx, p.y - hy) > 80) return;
+    const grabRadius = e.pointerType === 'touch' ? 150 : 80;
+    if (Math.hypot(p.x - hx, p.y - hy) > grabRadius) return;
     dragging = true;
     dragId = e.pointerId;
     canvas.setPointerCapture(e.pointerId);
@@ -1272,7 +1273,7 @@
     }
 
     for (let i = 0; i < birdsRemaining; i++) {
-      drawTrumpHead(ctx, 1180 - i * 28, 28, 0, 0.45);
+      drawTrumpHead(ctx, 1248 - i * 30, 132, 0, 0.5);
     }
   }
 
