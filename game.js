@@ -552,7 +552,8 @@
   let bests = emptyBests();
   let storageOk = true;
   let canvas, ctx;
-  let menuEl, hudEl, overlayEl, scoreEl, levelNameEl, overlayTitle, overlayScore, overlayNext;
+  let menuEl, hudEl, overlayEl, scoreEl, levelNameEl, overlayTitle, overlayLevel, overlayScore, overlayNext;
+  let bannerFrames = 0;
 
   Events.on(engine, 'collisionStart', function (ev) {
     handlePairs(ev.pairs, 1, 2.4);
@@ -807,6 +808,7 @@
       }
       flushDoomed();
       updateFx();
+      if (state !== 'settle' && bannerFrames > 0) bannerFrames -= 1;
 
       let justEntered = false;
       if (state === 'flying' && bird) {
@@ -861,6 +863,7 @@
     state = 'settle';
     for (let i = 0; i < 30; i++) step();
     state = 'aiming';
+    bannerFrames = 140;
     pull = { x: ANCHOR.x, y: ANCHOR.y };
     auto = true;
     updateHud();
@@ -960,6 +963,7 @@
 
   function showWinOverlay(prev, stored) {
     overlayTitle.textContent = currentId === LEVELS.length ? 'Monumental victory' : currentId === 6 ? 'Ego down' : currentId === 3 ? 'Tower down' : 'Level clear';
+    if (overlayLevel) overlayLevel.textContent = 'Level ' + currentId + ' — ' + levelName;
     let text = 'Score: ' + score.toLocaleString('en-US');
     if (stored) text += ' · New best';
     else if (prev != null) text += ' · Best: ' + prev.toLocaleString('en-US');
@@ -970,6 +974,7 @@
 
   function showLoseOverlay() {
     overlayTitle.textContent = 'No more heads';
+    if (overlayLevel) overlayLevel.textContent = 'Level ' + currentId + ' — ' + levelName;
     overlayScore.textContent = 'Score: ' + score.toLocaleString('en-US');
     overlayNext.hidden = true;
     overlayEl.hidden = false;
@@ -1275,6 +1280,36 @@
     for (let i = 0; i < birdsRemaining; i++) {
       drawTrumpHead(ctx, 1248 - i * 30, 132, 0, 0.5);
     }
+
+    if (bannerFrames > 0 && state !== 'menu') {
+      const alpha = bannerFrames < 30 ? bannerFrames / 30 : 1;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const titleText = levelName;
+      const subText = 'LEVEL ' + currentId;
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      const tw = ctx.measureText(titleText).width;
+      const boxW = Math.max(260, tw + 64);
+      const boxH = 82;
+      const bx = (VIEW_W - boxW) / 2;
+      const by = 112;
+      ctx.fillStyle = 'rgba(27, 40, 56, 0.82)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#f0c93d';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f0c93d';
+      ctx.font = 'bold 14px system-ui, sans-serif';
+      ctx.fillText(subText, VIEW_W / 2, by + 23);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 32px system-ui, sans-serif';
+      ctx.fillText(titleText, VIEW_W / 2, by + 54);
+      ctx.restore();
+    }
   }
 
   function frame() {
@@ -1294,6 +1329,7 @@
     scoreEl = document.getElementById('score');
     levelNameEl = document.getElementById('level-name');
     overlayTitle = document.getElementById('overlay-title');
+    overlayLevel = document.getElementById('overlay-level');
     overlayScore = document.getElementById('overlay-score');
     overlayNext = document.getElementById('overlay-next');
 
